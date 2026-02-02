@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PaymentAI - Leadership Analytics</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>💳 PaymentAI <span style="font-size: 0.5em; opacity: 0.6; font-weight: 400;">Leadership Analytics</span></h1>
+    <p class="subtitle">Real-time Data Entry • Auto-Learning Models • Instant Insights</p>
+  </header>
+
+  <div class="grid-layout">
+    
+    <!-- Left Column: Data Entry -->
+    <div class="card entry-card">
+      <div class="card-header">
+        <h2>➕ New Transaction</h2>
+      </div>
+
+      <form method="POST">
+        <label>Type</label>
+        <select name="type" required>
+          <option>P2P</option>
+          <option>P2M</option>
+          <option>Bill Payment</option>
+          <option>Recharge</option>
+        </select>
+
+        <label>Merchant Category</label>
+        <select name="category">
+          <option>N/A</option>
+          <option>Food</option>
+          <option>Grocery</option>
+          <option>Fuel</option>
+          <option>Shopping</option>
+          <option>Utilities</option>
+        </select>
+
+        <label>Amount (INR)</label>
+        <input type="number" name="amount" placeholder="e.g. 5000" required>
+
+        <label>Status</label>
+        <select name="status">
+          <option>SUCCESS</option>
+          <option>FAILED</option>
+        </select>
+
+        <label>Sender Age</label>
+        <select name="age">
+          <option>18-25</option>
+          <option>26-35</option>
+          <option>36-45</option>
+          <option>46-55</option>
+          <option>56+</option>
+        </select>
+
+        <label>Device</label>
+        <select name="device">
+          <option>Android</option>
+          <option>iOS</option>
+          <option>Web</option>
+        </select>
+
+        <label>Network</label>
+        <select name="network">
+          <option>4G</option>
+          <option>5G</option>
+          <option>WiFi</option>
+          <option>3G</option>
+        </select>
+
+        <button type="submit">Submit & Analyze</button>
+      </form>
+    </div>
+
+    <!-- Right Column: Analytics & AI -->
+    <div class="right-col">
+      
+      <!-- Top Stats -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="val">{{ total }}</div>
+          <div class="lbl">Transactions</div>
+        </div>
+        <div class="stat-box">
+          <div class="val">₹{{ avg }}</div>
+          <div class="lbl">Avg Value</div>
+        </div>
+        <div class="stat-box warning">
+          <div class="val">{{ failure }}%</div>
+          <div class="lbl">Failure Rate</div>
+        </div>
+      </div>
+
+      <!-- AI Prediction Result -->
+      {% if prediction %}
+      <div class="card ai-card">
+        <h2>🤖 AI Analysis (Live)</h2>
+        <div class="pred-result">{{ prediction }}</div>
+        <p class="pred-reason">{{ reason }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Charts -->
+      <div class="card chart-card">
+        <h2>📊 Failure Rate by Device</h2>
+        <canvas id="deviceChart"></canvas>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Render Chart if Data Exists
+  const labels = {{ device_labels|safe }};
+  const values = {{ device_values|safe }};
+
+  if (labels.length > 0) {
+    const ctx = document.getElementById('deviceChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Failure Rate (%)',
+          data: values,
+          backgroundColor: [
+            'rgba(255, 99, 132, 0.7)',
+            'rgba(54, 162, 235, 0.7)',
+            'rgba(255, 206, 86, 0.7)'
+          ],
+          borderColor: [
+            'rgba(255, 99, 132, 1)',
+            'rgba(54, 162, 235, 1)',
+            'rgba(255, 206, 86, 1)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100
+          }
+        },
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
